@@ -22,7 +22,8 @@ on:
         options:
           - KernelSU-Next
           - ReSukiSU
-        default: ReSukiSU
+          - No root method
+        default: No root method
       disableCm4Watchdog:
         description: 'Disable PM_SYS/CM4 watchdog for reboot debugging'
         required: true
@@ -97,27 +98,42 @@ jobs:
         run: |
           set -euxo pipefail
 
-          # Replace the embedded KernelSU snapshot only for this build.
-          # Device-specific manual hooks in the kernel tree are preserved.
+          # Remove embedded KernelSU snapshots for this build.
+          # Device-specific kernel hooks outside this directory are preserved.
           rm -rf KernelSU KernelSU-Next
           rm -f drivers/kernelsu
 
           case "$ROOT_SOLUTION" in
+            "No root method")
+              echo "No root method selected. Skipping KernelSU integration."
+
+              # drivers/Kconfig sources this file unconditionally.
+              # Keep an empty Kconfig so defconfig can be generated.
+              mkdir -p drivers/kernelsu
+              touch drivers/kernelsu/Kconfig
+              ;;
+
             KernelSU-Next)
               # Linux 4.14 is legacy/non-GKI, so use the legacy branch.
               curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/legacy/kernel/setup.sh" | bash -s legacy
               ;;
+
             ReSukiSU)
               curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash
               ;;
+
             *)
               echo "Unsupported root solution: $ROOT_SOLUTION" >&2
               exit 2
               ;;
           esac
 
-          readlink -f drivers/kernelsu
-          test -f drivers/kernelsu/Kconfig
+          if [ "$ROOT_SOLUTION" != "No root method" ]; then
+            readlink -f drivers/kernelsu
+            test -f drivers/kernelsu/Kconfig
+          else
+            test -f drivers/kernelsu/Kconfig
+          fi
 
       - name: Disable CM4 watchdog for diagnostic build
         if: ${{ inputs.disableCm4Watchdog == true }}
@@ -156,15 +172,36 @@ jobs:
           chmod +x scripts/config
 
           # Root solution
-          scripts/config --file out/.config -e KSU
-          scripts/config --file out/.config -e KSU_MANUAL_HOOK
+          case "$ROOT_SOLUTION" in
+            "No root method")
+              echo "Disabling KernelSU"
+              scripts/config --file out/.config -d KSU || true
+              scripts/config --file out/.config -d KSU_MANUAL_HOOK || true
+              scripts/config --file out/.config -d KSU_TRACEPOINT_HOOK || true
+              scripts/config --file out/.config -d KSU_KPROBES_HOOK || true
+              scripts/config --file out/.config -d KSU_SUSFS || true
+              ;;
 
-          if [ "$ROOT_SOLUTION" = "ReSukiSU" ]; then
-            scripts/config --file out/.config -d KSU_TRACEPOINT_HOOK || true
-            scripts/config --file out/.config -d KSU_SUSFS || true
-          else
-            scripts/config --file out/.config -d KSU_KPROBES_HOOK || true
-          fi
+            KernelSU-Next)
+              echo "Enabling KernelSU-Next"
+              scripts/config --file out/.config -e KSU
+              scripts/config --file out/.config -e KSU_MANUAL_HOOK
+              scripts/config --file out/.config -d KSU_KPROBES_HOOK || true
+              ;;
+
+            ReSukiSU)
+              echo "Enabling ReSukiSU"
+              scripts/config --file out/.config -e KSU
+              scripts/config --file out/.config -e KSU_MANUAL_HOOK
+              scripts/config --file out/.config -d KSU_TRACEPOINT_HOOK || true
+              scripts/config --file out/.config -d KSU_SUSFS || true
+              ;;
+
+            *)
+              echo "Unsupported root solution: $ROOT_SOLUTION" >&2
+              exit 2
+              ;;
+          esac
 
           # Filesystem variant. EXT4 is already supported by this kernel tree;
           # the EXT4 variant simply removes EROFS support from the final config.

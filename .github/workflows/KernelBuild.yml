@@ -56,7 +56,14 @@ jobs:
         with:
           fetch-depth: 0
           submodules: true
-
+      
+      - name: Apply random jitter patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --verbose random-jitter.patch
+          grep -n 'try_to_generate_entropy' drivers/char/random.c
+          
       - name: Resolve build options
         shell: bash
         run: |

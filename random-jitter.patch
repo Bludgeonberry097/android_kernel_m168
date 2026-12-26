@@ -1,5 +1,5 @@
 diff --git a/drivers/char/random.c b/drivers/char/random.c
-index a5ce77b..4b79163 100644
+index a5ce77b..073aeeb 100644
 --- a/drivers/char/random.c
 +++ b/drivers/char/random.c
 @@ -265,6 +265,7 @@
@@ -18,7 +18,7 @@ index a5ce77b..4b79163 100644
 + * Backport of upstream 50ee7529ec45: collect timing jitter while somebody
 + * waits for the CRNG, instead of waiting for entropy to show up on its own.
 + */
-+static void entropy_timer(struct timer_list *t)
++static void entropy_timer(unsigned long data)
 +{
 +	credit_entropy_bits(&input_pool, 1);
 +}
@@ -36,7 +36,7 @@ index a5ce77b..4b79163 100644
 +	if (stack.now == random_get_entropy())
 +		return;
 +
-+	timer_setup_on_stack(&stack.timer, entropy_timer, 0);
++	setup_timer_on_stack(&stack.timer, entropy_timer, 0);
 +	while (!crng_ready()) {
 +		if (!timer_pending(&stack.timer))
 +			mod_timer(&stack.timer, jiffies + 1);

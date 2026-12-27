@@ -606,7 +606,7 @@ asmlinkage __visible void wdh_atf_entry(struct pt_regs *data)
 
 	if (atomic_xchg(&sprd_enter_wdh, 1)) {
 		sprd_hang_debug_printf("%s: goto panic idle\n", __func__);
-		sysdump_ipi(pregs);
+		// sysdump_ipi(pregs);
 		wdh_step[cpu] = SPRD_HANG_DUMP_SYSDUMP;
 		flush_cache_all();
 		while (1)
@@ -642,7 +642,7 @@ asmlinkage __visible void wdh_atf_entry(struct pt_regs *data)
 	wdh_step[cpu] = SPRD_HANG_DUMP_END;
 	print_step(cpu);
 
-	sysdump_ipi(pregs);
+	// sysdump_ipi(pregs);
 
 	mdelay(50);
 

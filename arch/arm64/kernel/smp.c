@@ -806,7 +806,7 @@ void arch_irq_work_raise(void)
 }
 #endif
 
-// static DEFINE_RAW_SPINLOCK(stop_lock);
+ static DEFINE_RAW_SPINLOCK(stop_lock);
 
 /*
  * ipi_cpu_stop - handle IPI from smp_send_stop()
@@ -854,7 +854,7 @@ void handle_IPI(int ipinr, struct pt_regs *regs)
 {
 	unsigned int cpu = smp_processor_id();
 	struct pt_regs *old_regs = set_irq_regs(regs);
-	// struct pt_regs pregs;
+	struct pt_regs pregs;
 
 	if ((unsigned)ipinr < NR_IPI) {
 		trace_ipi_entry_rcuidle(ipi_types[ipinr]);

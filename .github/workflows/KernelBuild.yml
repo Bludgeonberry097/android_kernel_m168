@@ -21,7 +21,7 @@ on:
         type: choice
         options:
           - KernelSU-Next
-          - ReSukiSU
+          - BakaSU
           - No root method
         default: No root method
       disableCm4Watchdog:
@@ -125,8 +125,8 @@ jobs:
               curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/legacy/kernel/setup.sh" | bash -s legacy
               ;;
 
-            ReSukiSU)
-              curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash
+            BakaSU)
+              curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash
               ;;
 
             *)
@@ -196,8 +196,8 @@ jobs:
               scripts/config --file out/.config -d KSU_KPROBES_HOOK || true
               ;;
 
-            ReSukiSU)
-              echo "Enabling ReSukiSU"
+            BakaSU)
+              echo "Enabling BakaSU"
               scripts/config --file out/.config -e KSU
               scripts/config --file out/.config -e KSU_MANUAL_HOOK
               scripts/config --file out/.config -d KSU_TRACEPOINT_HOOK || true

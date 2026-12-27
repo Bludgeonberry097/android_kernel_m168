@@ -54,7 +54,7 @@ static struct timespec64 ts_ration[IRQ_RUNTIME_STAT_TIMES];
 
 static void scan_burst_irq(unsigned long data)
 {
-	unsigned int i, k, index;
+	unsigned int i, index;
 	int j, irq_occur_value;
 	unsigned int tmp_kstat_irq;
 	struct irq_desc *desc;

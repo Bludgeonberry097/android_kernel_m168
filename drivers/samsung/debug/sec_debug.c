@@ -242,7 +242,7 @@ static inline void sec_debug_pm_restart(char *cmd)
 	__pr_err("(%s) %s %s\n", __func__,
 		init_uts_ns.name.release, init_uts_ns.name.version);
 	__pr_err("(%s) rebooting...\n", __func__);
-	flush_cache_all();
+	// flush_cache_all();
 	outer_flush_all();
 
 	if (arm_pm_restart)

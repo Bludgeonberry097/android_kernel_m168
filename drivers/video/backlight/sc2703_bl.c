@@ -264,15 +264,19 @@ static u32 sprd_backlight_normalize_map(struct sc2703_bl *bl, int brightness)
 {
 	u32 level;
 
-	if (brightness < bl->min_brightness)
-		brightness = bl->min_brightness;
+	if (brightness <= 1)
+		return 1;
 
-	level = DIV_ROUND_CLOSEST((bl->max_level - bl->min_level) *
-		(brightness - bl->min_brightness),
-		(bl->max_brightness - bl->min_brightness)) + bl->min_level;
+	if (brightness < 70) {
+		level = (brightness * brightness * bl->max_level) / (255 * 70);
+		return level < 2 ? 2 : level;
+	}
+
+	level = DIV_ROUND_CLOSEST(bl->max_level * brightness, 255);
 
 	return level;
 }
+
 
 static int sprd_backlight_normalize_unmap(struct sc2703_bl *bl, u32 level)
 {
@@ -352,11 +356,15 @@ static int sc2703_bl_update_status(struct backlight_device *bd)
 
 	if (bd->props.power != FB_BLANK_UNBLANK ||
 	    bd->props.fb_blank != FB_BLANK_UNBLANK ||
-	    bd->props.state & BL_CORE_FBBLANK)
+	    bd->props.state & BL_CORE_FBBLANK) {
 		brightness = 0;
+	} else if (brightness < 1) {
+		brightness = 1;
+	}
 
 	return sc2703_update_brightness(bl, brightness);
 }
+
 
 static int sc2703_bl_get_brightness(struct backlight_device *bd)
 {

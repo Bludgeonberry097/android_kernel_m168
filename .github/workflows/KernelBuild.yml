@@ -23,7 +23,7 @@ on:
           - KernelSU-Next
           - BakaSU
           - No root method
-        default: No root method
+        default: BakaSU
       disableCm4Watchdog:
         description: 'Disable PM_SYS/CM4 watchdog for reboot debugging'
         required: true

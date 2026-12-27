@@ -815,9 +815,22 @@ static int sprd_oled_set_brightness(struct backlight_device *bdev)
 
 	brightness = bdev->props.brightness;
 
-	DRM_INFO("%s brightness: %d", __func__, brightness);
-	brightness = ((brightness * 4095 * 92 / 100) / 255);
-	DRM_INFO("%s brightness: %d", __func__, brightness);
+	if (bdev->props.state & BL_CORE_FBBLANK) {
+		brightness = 0;
+	} else {
+		if (brightness < 1)
+			brightness = 1;
+
+		if (brightness == 1) {
+			brightness = 1;
+		} else if (brightness < 60) {
+			brightness = ((brightness * brightness * 4095 * 92 / 100) / (255 * 60));
+			if (brightness < 2)
+				brightness = 2;
+		} else {
+			brightness = ((brightness * 4095 * 92 / 100) / 255);
+		}
+	}
 
 	sprd_panel_send_cmds(panel->slave,
 			     panel->info.cmds[CMD_OLED_REG_LOCK],

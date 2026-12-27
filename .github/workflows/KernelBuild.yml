@@ -257,6 +257,12 @@ jobs:
           git checkout FETCH_HEAD -- security/selinux/hooks.c
           git checkout FETCH_HEAD -- security/selinux/selinuxfs.c
           echo "Permissive patch applied from $TARGET_BRANCH"
+      
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: kernel-ccache
+          max-size: 2G
 
       - name: Build kernel
         shell: bash
@@ -271,9 +277,9 @@ jobs:
           sed -i '/dt_to_yaml/d' scripts/dtc/dtc.c
 
           make -C "$KERNEL_ROOT" O="$KERNEL_ROOT/out" -j"$(nproc)" \
-            ARCH="$ARCH" CC="$CC" CROSS_COMPILE="$CROSS_COMPILE" \
+            ARCH="$ARCH" CC="ccache $CC" CROSS_COMPILE="$CROSS_COMPILE" \
             CROSS_COMPILE_ARM32="$CROSS_COMPILE_ARM32" Image
-
+          ccache -s
           test -s "$KERNEL_ROOT/out/arch/arm64/boot/Image"
           ls -lh "$KERNEL_ROOT/out/arch/arm64/boot/Image"
 

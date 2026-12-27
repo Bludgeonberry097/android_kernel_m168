@@ -317,8 +317,8 @@ static inline void sec_debug_save_context(void)
 	sec_debug_save_core_reg(&per_cpu(sec_debug_core_reg, cpu));
 	pr_emerg("(%s) context saved(CPU:%d)\n", __func__, cpu);
 	local_irq_restore(flags);
-	flush_cache_all();
-}
+	// flush_cache_all(); 
+)
 
 /* called @ drivers/power/reset/msm-poweroff.c */
 extern void sec_debug_update_dload_mode(const int restart_mode, const int in_panic);

@@ -6,7 +6,7 @@ on:
       defconfig:
         description: 'Kernel defconfig name'
         required: true
-        default: 'a3core_eur_open_defconfig'
+        default: 'a3core_eur_printk_defconfig'
       filesystem:
         description: 'Filesystem support variant'
         required: true
